@@ -166,10 +166,20 @@ public partial class Game1
             posicion.X,
             limiteIzquierdo,
             Math.Max(limiteIzquierdo, limiteDerecho - frameWidth * escala1));
+        if (jugador1 != null)
+        {
+            jugador1.Position = posicion;
+            jugador1.Scale = escala1;
+        }
         posicion2.X = MathHelper.Clamp(
             posicion2.X,
             limiteIzquierdo,
             Math.Max(limiteIzquierdo, limiteDerecho - frameWidth * escala2));
+        if (jugador2 != null)
+        {
+            jugador2.Position = posicion2;
+            jugador2.Scale = escala2;
+        }
 
         bool congelarAgachado1 = agachado1 && !saltando1 && !super1;
         bool congelarAgachado2 = agachado2 && !saltando2 && !super2;

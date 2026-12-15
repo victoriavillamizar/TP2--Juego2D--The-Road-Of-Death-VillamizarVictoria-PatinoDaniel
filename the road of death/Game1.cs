@@ -1,8 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
-using Gum.Forms;
-using MonoGameGum;
 
 namespace the_road_of_death;
 
@@ -23,7 +21,6 @@ public partial class Game1 : Game
         InitializePlayers();
         base.Initialize();
 
-        GumService.Default.Initialize(this, DefaultVisualsVersion.V3);
         CrearMenu();
     }
 
@@ -35,10 +32,26 @@ public partial class Game1 : Game
 
     protected override void Update(GameTime gameTime)
     {
-        GumService.Default.Update(gameTime);
-
-        if (_menuPanel.IsVisible)
+        if (pantallaActual == GameScreen.Menu)
+        {
+            ActualizarMenu();
+            base.Update(gameTime);
             return;
+        }
+
+        if (pantallaActual == GameScreen.Options)
+        {
+            ActualizarOpciones();
+            base.Update(gameTime);
+            return;
+        }
+
+        if (pantallaActual == GameScreen.Controls)
+        {
+            ActualizarControles();
+            base.Update(gameTime);
+            return;
+        }
 
         if (GamePad.GetState(PlayerIndex.One).Buttons.Back == ButtonState.Pressed ||
             Keyboard.GetState().IsKeyDown(Keys.Escape))
@@ -46,7 +59,7 @@ public partial class Game1 : Game
             Exit();
         }
 
-        if (pantallaFinal)
+        if (pantallaActual == GameScreen.Victory || pantallaActual == GameScreen.GameOver)
         {
             ActualizarPantallaFinal();
             base.Update(gameTime);
@@ -62,9 +75,13 @@ public partial class Game1 : Game
     {
         GraphicsDevice.Clear(Color.MonoGameOrange);
 
-        if (_menuPanel.IsVisible)
+        if (pantallaActual == GameScreen.Menu)
             DrawMenu();
-        else if (pantallaFinal)
+        else if (pantallaActual == GameScreen.Options)
+            DrawOpciones();
+        else if (pantallaActual == GameScreen.Controls)
+            DrawControles();
+        else if (pantallaActual == GameScreen.Victory || pantallaActual == GameScreen.GameOver)
         {
             DrawScene();
             DrawPantallaFinal();
@@ -72,7 +89,6 @@ public partial class Game1 : Game
         else
             DrawScene();
 
-        GumService.Default.Draw();
         base.Draw(gameTime);
     }
 }

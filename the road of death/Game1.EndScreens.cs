@@ -17,6 +17,7 @@ public partial class Game1
 
         pantallaFinal = true;
         ganoPartida = victoria;
+        pantallaActual = victoria ? GameScreen.Victory : GameScreen.GameOver;
         mouseAnterior = Mouse.GetState();
     }
 
@@ -27,8 +28,8 @@ public partial class Game1
         {
             int centroX = GraphicsDevice.Viewport.Width / 2;
             int centroY = GraphicsDevice.Viewport.Height / 2;
-            Rectangle botonReintentar = new Rectangle(centroX - 130, centroY + 25, 260, 46);
-            Rectangle botonInicio = new Rectangle(centroX - 130, centroY + 84, 260, 46);
+            Rectangle botonReintentar = new Rectangle(centroX - 90, centroY + 25, 180, 38);
+            Rectangle botonInicio = new Rectangle(centroX - 90, centroY + 73, 180, 38);
 
             if (botonReintentar.Contains(mouseActual.Position))
             {
@@ -37,7 +38,7 @@ public partial class Game1
             else if (botonInicio.Contains(mouseActual.Position))
             {
                 pantallaFinal = false;
-                _menuPanel.IsVisible = true;
+                pantallaActual = GameScreen.Menu;
             }
         }
 
@@ -48,7 +49,7 @@ public partial class Game1
     {
         pantallaFinal = false;
         ganoPartida = false;
-        _menuPanel.IsVisible = false;
+        pantallaActual = GameScreen.Playing;
 
         posicion = new Vector2(100, suelo - alturaPersonaje);
         posicion2 = new Vector2(400, sueloPersonaje2 - alturaPersonaje);
@@ -73,10 +74,19 @@ public partial class Game1
 
         vidaPersonaje1 = 6;
         vidaPersonaje2 = 6;
+        if (jugador1 != null)
+            jugador1.Health = 6;
+        if (jugador2 != null)
+            jugador2.Health = 6;
         invulnerabilidadPersonaje1 = 0;
         invulnerabilidadPersonaje2 = 0;
         vidaJefe = vidaMaximaJefe;
         jefeDerrotado = false;
+        if (jefe != null)
+        {
+            jefe.Health = jefe.MaximumHealth;
+            jefe.Defeated = false;
+        }
         hachaActiva = false;
         bolaFuegoActiva = false;
         ultimoFrameLanzamiento1 = -1;
@@ -92,8 +102,8 @@ public partial class Game1
         int alto = GraphicsDevice.Viewport.Height;
         int centroX = ancho / 2;
         int centroY = alto / 2;
-        Rectangle botonReintentar = new Rectangle(centroX - 130, centroY + 25, 260, 46);
-        Rectangle botonInicio = new Rectangle(centroX - 130, centroY + 84, 260, 46);
+        Rectangle botonReintentar = new Rectangle(centroX - 90, centroY + 25, 180, 38);
+        Rectangle botonInicio = new Rectangle(centroX - 90, centroY + 73, 180, 38);
         MouseState mouse = Mouse.GetState();
         string titulo = ganoPartida ? "VICTORY" : "GAME OVER";
         Color colorTitulo = ganoPartida ? Color.Gold : Color.OrangeRed;
@@ -108,9 +118,14 @@ public partial class Game1
 
     private void DibujarBotonFinal(Rectangle boton, string texto, Point raton)
     {
-        Color colorFondo = boton.Contains(raton) ? Color.SlateGray : Color.DarkSlateGray;
-        _spriteBatch.Draw(pixel, boton, colorFondo);
-        DibujarTextoCentrado(texto, boton.Center.X, boton.Center.Y - 7, 2, Color.White);
+        Color borde = boton.Contains(raton) ? new Color(92, 70, 20) : new Color(70, 52, 12);
+        Color fondo = boton.Contains(raton) ? new Color(218, 172, 54) : new Color(190, 145, 38);
+
+        _spriteBatch.Draw(pixel, new Rectangle(boton.X + 3, boton.Y, boton.Width - 6, boton.Height), borde);
+        _spriteBatch.Draw(pixel, new Rectangle(boton.X, boton.Y + 3, boton.Width, boton.Height - 6), borde);
+        _spriteBatch.Draw(pixel, new Rectangle(boton.X + 5, boton.Y + 2, boton.Width - 10, boton.Height - 4), fondo);
+        _spriteBatch.Draw(pixel, new Rectangle(boton.X + 2, boton.Y + 5, boton.Width - 4, boton.Height - 10), fondo);
+        DibujarTextoCentrado(texto, boton.Center.X, boton.Center.Y - 7, 2, new Color(38, 29, 12));
     }
 
     private void DibujarTextoCentrado(string texto, int centroX, int y, int escala, Color color)

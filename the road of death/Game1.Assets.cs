@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -88,20 +87,13 @@ public partial class Game1
     private float escala2;
     private Rectangle[,] limitesFrames1;
     private Rectangle[,] limitesFrames2;
+    private Player jugador1;
+    private Player jugador2;
 
     private void LoadGameContent()
     {
-        string ruta = Path.Combine(AppContext.BaseDirectory, "content", "animacioncompletapj1.png");
-        using (FileStream archivo = File.OpenRead(ruta))
-        {
-            personaje = Texture2D.FromStream(GraphicsDevice, archivo);
-        }
-
-        string ruta2 = Path.Combine(AppContext.BaseDirectory, "content", "animacioncompletapj2.png");
-        using (FileStream archivo2 = File.OpenRead(ruta2))
-        {
-            personaje2 = Texture2D.FromStream(GraphicsDevice, archivo2);
-        }
+        personaje = Content.Load<Texture2D>("animacioncompletapj1");
+        personaje2 = Content.Load<Texture2D>("animacioncompletapj2");
 
         limitesFrames1 = ObtenerLimitesFrames(personaje);
         limitesFrames2 = ObtenerLimitesFramesPersonaje2(personaje2);
@@ -116,19 +108,23 @@ public partial class Game1
                 Math.Max(ObtenerAlturaMaxima(cuadrosAgachado2), ObtenerAlturaMaxima(cuadrosCarrera2)),
                 ObtenerAlturaMaxima(cuadrosSuper2)));
         posicion.Y = suelo - alturaPersonaje;
-        posicion2.Y = sueloPersonaje2 - alturaPersonaje;;
+        posicion2.Y = sueloPersonaje2 - alturaPersonaje;
 
-        string rutaFondo = Path.Combine(AppContext.BaseDirectory, "content", "fondo.png");
-        using (FileStream archivoFondo = File.OpenRead(rutaFondo))
+        jugador1 = new Player(PlayerIndexType.One, "KHALEESI", personaje)
         {
-            fondo = Texture2D.FromStream(GraphicsDevice, archivoFondo);
-        }
+            Position = posicion,
+            Scale = escala1,
+            Health = 6
+        };
+        jugador2 = new Player(PlayerIndexType.Two, "IRONSIDE", personaje2)
+        {
+            Position = posicion2,
+            Scale = escala2,
+            Health = 6
+        };
 
-        string rutaFondoInterfaz = Path.Combine(AppContext.BaseDirectory, "content", "fondointerfaz.png");
-        using (FileStream archivoFondoInterfaz = File.OpenRead(rutaFondoInterfaz))
-        {
-            _fondoInterfaz = Texture2D.FromStream(GraphicsDevice, archivoFondoInterfaz);
-        }
+        fondo = Content.Load<Texture2D>("fondo");
+        _fondoInterfaz = Content.Load<Texture2D>("fondointerfaz");
 
         pixel = new Texture2D(GraphicsDevice, 1, 1);
         pixel.SetData(new[] { Color.White });

@@ -29,12 +29,16 @@ public partial class Game1
         ['M'] = new[] { "10001", "11011", "10101", "10101", "10001", "10001", "10001" },
         ['N'] = new[] { "10001", "11001", "11001", "10101", "10011", "10011", "10001" },
         ['O'] = new[] { "01110", "10001", "10001", "10001", "10001", "10001", "01110" },
+        ['P'] = new[] { "11110", "10001", "10001", "11110", "10000", "10000", "10000" },
         ['R'] = new[] { "11110", "10001", "10001", "11110", "10100", "10010", "10001" },
         ['S'] = new[] { "01111", "10000", "10000", "01110", "00001", "00001", "11110" },
         ['T'] = new[] { "11111", "00100", "00100", "00100", "00100", "00100", "00100" },
         ['U'] = new[] { "10001", "10001", "10001", "10001", "10001", "10001", "01110" },
         ['V'] = new[] { "10001", "10001", "10001", "10001", "10001", "01010", "00100" },
-        ['Y'] = new[] { "10001", "10001", "01010", "00100", "00100", "00100", "00100" }
+        ['W'] = new[] { "10001", "10001", "10001", "10101", "10101", "11011", "10001" },
+        ['Y'] = new[] { "10001", "10001", "01010", "00100", "00100", "00100", "00100" },
+        ['F'] = new[] { "11111", "10000", "10000", "11110", "10000", "10000", "10000" },
+        ['Q'] = new[] { "01110", "10001", "10001", "10001", "10101", "10010", "01101" }
     };
 
     private void LoadHudContent()
@@ -84,11 +88,15 @@ public partial class Game1
         if (invulnerabilidadPersonaje1 <= 0 && limitesPersonaje1.Intersects(limitesJefe))
         {
             vidaPersonaje1 = Math.Max(0, vidaPersonaje1 - 1);
+            if (jugador1 != null)
+                jugador1.Health = vidaPersonaje1;
             invulnerabilidadPersonaje1 = 0.8f;
         }
         if (invulnerabilidadPersonaje2 <= 0 && limitesPersonaje2.Intersects(limitesJefe))
         {
             vidaPersonaje2 = Math.Max(0, vidaPersonaje2 - 1);
+            if (jugador2 != null)
+                jugador2.Health = vidaPersonaje2;
             invulnerabilidadPersonaje2 = 0.8f;
         }
 
@@ -99,10 +107,10 @@ public partial class Game1
     private void DrawHud()
     {
         _spriteBatch.Draw(pixel, new Rectangle(8, 8, 150, 112), Color.Black * 0.65f);
-        DrawHudText("KHALEESI", 16, 15, 2, Color.White);
-        DrawHearts(16, 34, vidaPersonaje1);
+        DrawHudText(jugador1?.Name ?? "KHALEESI", 16, 15, 2, Color.White);
+        DrawHearts(16, 34, jugador1?.Health ?? vidaPersonaje1);
         DrawHudText("IRONSIDE", 16, 66, 2, Color.White);
-        DrawHearts(16, 85, vidaPersonaje2);
+        DrawHearts(16, 85, jugador2?.Health ?? vidaPersonaje2);
     }
 
     private void DrawHudText(string texto, int x, int y, int escala, Color color)

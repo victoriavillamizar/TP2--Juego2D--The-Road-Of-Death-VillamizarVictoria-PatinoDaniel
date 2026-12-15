@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -7,7 +6,7 @@ namespace the_road_of_death;
 
 public partial class Game1
 {
-    private const int vidaMaximaJefe = 5;
+    private const int vidaMaximaJefe = 15;
     private const float velocidadHacha = 620f;
     private const float tiempoEntreFramesHacha = 0.08f;
     private const float velocidadBolaFuego = 720f;
@@ -16,6 +15,12 @@ public partial class Game1
     private static readonly Rectangle fuenteJefe = new Rectangle(44, 12, 208, 220);
 
     private Texture2D jefeNivel1;
+    private Texture2D duendeTexture;
+    private readonly Duende[] duendes = new Duende[2];
+    private readonly Random aleatorioDuendes = new Random();
+    private Enemy jefe;
+    private Projectile hachaProyectil;
+    private Projectile bolaFuegoProyectil;
     private Vector2 posicionJefe;
     private float escalaJefe;
     private int vidaJefe = vidaMaximaJefe;
@@ -37,13 +42,24 @@ public partial class Game1
 
     private void LoadCombatContent()
     {
-        string rutaJefe = Path.Combine(AppContext.BaseDirectory, "content", "jefe-nivel-1.png");
-        using FileStream archivoJefe = File.OpenRead(rutaJefe);
-        jefeNivel1 = Texture2D.FromStream(GraphicsDevice, archivoJefe);
+        jefeNivel1 = Content.Load<Texture2D>("jefe-nivel-1");
+        bolaFuego = Content.Load<Texture2D>("bola-de-fuego");
+        duendeTexture = Content.Load<Texture2D>("duende");
+        jefe = new Enemy(jefeNivel1, fuenteJefe, vidaMaximaJefe);
+        hachaProyectil = new Projectile(personaje2);
+        bolaFuegoProyectil = new Projectile(bolaFuego);
 
-        string rutaBolaFuego = Path.Combine(AppContext.BaseDirectory, "content", "bola-de-fuego.png");
-        using FileStream archivoBolaFuego = File.OpenRead(rutaBolaFuego);
-        bolaFuego = Texture2D.FromStream(GraphicsDevice, archivoBolaFuego);
+        for (int i = 0; i < duendes.Length; i++)
+        {
+            duendes[i] = new Duende(duendeTexture, new Rectangle(0, 0, duendeTexture.Width, duendeTexture.Height))
+            {
+                Scale = alturaPersonaje / duendeTexture.Height,
+                Speed = i == 0 ? 85f : 125f,
+                Health = 2,
+                Active = true
+            };
+            ReubicarDuende(i);
+        }
     }
 
     private void InitializeCombat()
@@ -53,6 +69,34 @@ public partial class Game1
         float anchoJefe = fuenteJefe.Width * escalaJefe;
         posicionJefe = new Vector2(anchoMundo * 0.82f, suelo - altoJefe);
         posicionJefe.X = MathHelper.Clamp(posicionJefe.X, 0, Math.Max(0, anchoMundo - anchoJefe));
+        jefe.Position = posicionJefe;
+        jefe.Scale = escalaJefe;
+        jefe.Health = jefe.MaximumHealth;
+        jefe.Defeated = false;
+        vidaJefe = vidaMaximaJefe;
+
+        if (duendes[0] == null)
+        {
+            duendes[0] = new Duende(duendeTexture, new Rectangle(0, 0, duendeTexture.Width, duendeTexture.Height));
+            duendes[1] = new Duende(duendeTexture, new Rectangle(0, 0, duendeTexture.Width, duendeTexture.Height));
+        }
+
+        for (int i = 0; i < duendes.Length; i++)
+        {
+            duendes[i].Scale = alturaPersonaje / duendeTexture.Height;
+            duendes[i].Speed = i == 0 ? 85f : 125f;
+            duendes[i].Health = 2;
+            duendes[i].Active = true;
+            ReubicarDuende(i);
+        }
+    }
+
+    private void ReubicarDuende(int indice)
+    {
+        float minimo = Math.Max(250f, desplazamientoCamara + 220f);
+        float maximo = Math.Max(minimo, anchoMundo - 250f);
+        float x = aleatorioDuendes.Next((int)minimo, (int)maximo + 1);
+        duendes[indice].Position = new Vector2(x, suelo - duendeTexture.Height * duendes[indice].Scale);
     }
 
     private void UpdateCombat(GameTime gameTime)
@@ -84,7 +128,53 @@ public partial class Game1
         float elapsed = (float)gameTime.ElapsedGameTime.TotalSeconds;
         ActualizarHacha(elapsed);
         ActualizarBolaFuego(elapsed);
+        ActualizarDuendes(elapsed);
         ActualizarDanioPersonajes(gameTime);
+    }
+
+    private void ActualizarDuendes(float elapsed)
+    {
+        for (int i = 0; i < duendes.Length; i++)
+        {
+            if (!duendes[i].Active)
+            {
+                if (aleatorioDuendes.NextDouble() < 0.002)
+                {
+                    duendes[i].Health = 2;
+                    duendes[i].Active = true;
+                    ReubicarDuende(i);
+                }
+                continue;
+            }
+
+            duendes[i].Update(elapsed, posicion, posicion2);
+
+            Rectangle limitesDuende = duendes[i].GetBounds();
+            Rectangle limitesPersonaje1 = new Rectangle((int)posicion.X, (int)posicion.Y,
+                (int)(frameWidth * escala1), (int)alturaPersonaje);
+            Rectangle limitesPersonaje2 = new Rectangle((int)posicion2.X, (int)posicion2.Y,
+                (int)(frameWidth * escala2), (int)alturaPersonaje);
+
+            if (invulnerabilidadPersonaje1 <= 0 && limitesDuende.Intersects(limitesPersonaje1))
+            {
+                vidaPersonaje1 = Math.Max(0, vidaPersonaje1 - 1);
+                if (jugador1 != null)
+                    jugador1.Health = vidaPersonaje1;
+                invulnerabilidadPersonaje1 = 0.8f;
+            }
+            if (invulnerabilidadPersonaje2 <= 0 && limitesDuende.Intersects(limitesPersonaje2))
+            {
+                vidaPersonaje2 = Math.Max(0, vidaPersonaje2 - 1);
+                if (jugador2 != null)
+                    jugador2.Health = vidaPersonaje2;
+                invulnerabilidadPersonaje2 = 0.8f;
+            }
+
+            if (duendes[i].Position.X < 0)
+                duendes[i].Position.X = 0;
+            else if (duendes[i].Position.X > anchoMundo - limitesDuende.Width)
+                duendes[i].Position.X = anchoMundo - limitesDuende.Width;
+        }
     }
 
     private void ActualizarHacha(float elapsed)
@@ -108,11 +198,21 @@ public partial class Game1
             (int)tamanoHacha,
             (int)tamanoHacha);
 
-        if (!jefeDerrotado && limitesHacha.Intersects(ObtenerLimitesJefe()))
+        if (!jefe.Defeated && limitesHacha.Intersects(jefe.GetBounds()))
         {
             AplicarDanioAlJefe();
             hachaActiva = false;
             return;
+        }
+
+        for (int i = 0; i < duendes.Length; i++)
+        {
+            if (duendes[i].Active && limitesHacha.Intersects(duendes[i].GetBounds()))
+            {
+                duendes[i].TakeDamage();
+                hachaActiva = false;
+                break;
+            }
         }
 
         if (posicionHacha.X < 0 || posicionHacha.X > anchoMundo)
@@ -128,6 +228,7 @@ public partial class Game1
         frameHacha = 0;
         temporizadorHacha = 0;
         hachaActiva = true;
+        hachaProyectil.Launch(posicionHacha, direccionHacha, velocidadHacha, proyectilesSuper2[0], escala2);
     }
 
     private void LanzarBolaFuego()
@@ -139,6 +240,7 @@ public partial class Game1
         frameBolaFuego = 0;
         temporizadorBolaFuego = 0;
         bolaFuegoActiva = true;
+        bolaFuegoProyectil.Launch(posicionBolaFuego, direccionBolaFuego, velocidadBolaFuego, cuadrosBolaFuego[0], escala1 * escalaBolaFuego);
     }
 
     private void ActualizarBolaFuego(float elapsed)
@@ -162,11 +264,22 @@ public partial class Game1
             (int)(cuadro.Width * escala),
             (int)(cuadro.Height * escala));
 
-        if (!jefeDerrotado && limitesBola.Intersects(ObtenerLimitesJefe()))
+        if (!jefe.Defeated && limitesBola.Intersects(jefe.GetBounds()))
         {
             AplicarDanioAlJefe();
             bolaFuegoActiva = false;
             return;
+        }
+
+        for (int i = 0; i < duendes.Length; i++)
+        {
+            if (duendes[i].Active && limitesBola.Intersects(duendes[i].GetBounds()))
+            {
+                duendes[i].TakeDamage();
+                duendes[i].TakeDamage();
+                bolaFuegoActiva = false;
+                break;
+            }
         }
 
         if (posicionBolaFuego.X < 0 || posicionBolaFuego.X > anchoMundo)
@@ -175,12 +288,11 @@ public partial class Game1
 
     private void AplicarDanioAlJefe()
     {
-        vidaJefe--;
-        if (vidaJefe <= 0)
-        {
-            jefeDerrotado = true;
+        jefe.TakeDamage();
+        vidaJefe = jefe.Health;
+        jefeDerrotado = jefe.Defeated;
+        if (jefe.Defeated)
             MostrarPantallaFinal(true);
-        }
     }
 
     private Rectangle ObtenerLimitesJefe()
@@ -192,18 +304,10 @@ public partial class Game1
 
     private void DrawEnemy()
     {
-        if (jefeDerrotado)
-            return;
+        jefe.Draw(_spriteBatch, pixel, desplazamientoCamara);
 
-        Rectangle limites = ObtenerLimitesJefe();
-        Rectangle destino = new Rectangle(limites.X - (int)desplazamientoCamara, limites.Y, limites.Width, limites.Height);
-        _spriteBatch.Draw(jefeNivel1, destino, fuenteJefe, Color.White);
-
-        Rectangle fondoBarra = new Rectangle(destino.X, destino.Y - 12, 80, 7);
-        int anchoVida = fondoBarra.Width * vidaJefe / vidaMaximaJefe;
-        _spriteBatch.Draw(pixel, fondoBarra, Color.DarkGray);
-        if (anchoVida > 0)
-            _spriteBatch.Draw(pixel, new Rectangle(fondoBarra.X, fondoBarra.Y, anchoVida, fondoBarra.Height), Color.Red);
+        foreach (Duende duende in duendes)
+            duende.Draw(_spriteBatch, desplazamientoCamara);
     }
 
     private void DrawCombatProjectiles()
