@@ -8,7 +8,7 @@
         "name": "C#: the_road_of_death Debug",
         "type": "dotnet",
         "request": "launch",
-        "projectPath": "${workspaceFolder}/the_road_of_death.csproj"
+        "projectPath": "${workspaceFolder}/the road of death/the road of death.csproj"
       }
     ],
   }
