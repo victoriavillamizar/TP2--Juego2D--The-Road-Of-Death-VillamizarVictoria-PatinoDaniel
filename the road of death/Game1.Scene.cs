@@ -9,6 +9,41 @@ public partial class Game1
     private float desplazamientoCamara;
     private float anchoMundo;
 
+    private void ActualizarSueloAlCambiarViewport()
+    {
+        int alturaActual = GraphicsDevice.Viewport.Height;
+        if (alturaViewportAnterior == 0)
+        {
+            alturaViewportAnterior = alturaActual;
+            return;
+        }
+
+        if (alturaActual == alturaViewportAnterior)
+            return;
+
+        float sueloAnterior = alturaViewportAnterior * proporcionSuelo;
+        float deltaSuelo = suelo - sueloAnterior;
+        float sueloAnterior2 = sueloAnterior + 2f * alturaViewportAnterior / 480f;
+        float deltaSuelo2 = sueloPersonaje2 - sueloAnterior2;
+
+        posicion.Y = saltando1 ? posicion.Y + deltaSuelo : suelo - alturaPersonaje;
+        posicion2.Y = saltando2 ? posicion2.Y + deltaSuelo2 : sueloPersonaje2 - alturaPersonaje;
+
+        foreach (Duende duende in duendes)
+        {
+            if (duende != null)
+                duende.Position.Y += deltaSuelo;
+        }
+
+        posicionJefe.Y = suelo;
+        if (jefe != null)
+            jefe.Position = posicionJefe;
+        if (estacaJefe != null && estacaJefe.Active)
+            estacaJefe.Position.Y += deltaSuelo;
+
+        alturaViewportAnterior = alturaActual;
+    }
+
     private void ActualizarCamara(bool ambosAvanzanDerecha = false, bool ambosAvanzanIzquierda = false)
     {
         int anchoPantalla = GraphicsDevice.Viewport.Width;

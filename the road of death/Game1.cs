@@ -32,6 +32,8 @@ public partial class Game1 : Game
 
     protected override void Update(GameTime gameTime)
     {
+        ActualizarSueloAlCambiarViewport();
+
         if (pantallaActual == GameScreen.Menu)
         {
             ActualizarMenu();

@@ -22,6 +22,8 @@ public partial class Game1
     private readonly Duende[] duendes = new Duende[6];
     private readonly double[] momentoAparicionDuende = new double[6];
     private readonly double[] temporizadorDuende = new double[6];
+    private bool inicioOleadaDuendes;
+    private int ladoAnteriorAparicionDuende;
     private int duendesDerrotados;
     private bool jefeActivo;
     private bool jefeAtacando;
@@ -110,7 +112,7 @@ public partial class Game1
             duendes[i] = new Duende(duendeTexture)
             {
                 Scale = alturaPersonaje / 341f,
-                Speed = 55f + (float)aleatorioDuendes.NextDouble() * 50f,
+                Speed = 35f + (float)aleatorioDuendes.NextDouble() * 35f,
                 Health = 2,
                 Active = false
             };
@@ -131,6 +133,8 @@ public partial class Game1
         jefe.Defeated = false;
         vidaJefe = vidaMaximaJefe;
         duendesDerrotados = 0;
+        inicioOleadaDuendes = false;
+        ladoAnteriorAparicionDuende = aleatorioDuendes.Next(0, 2) == 0 ? -1 : 1;
         personaje1Activo = true;
         personaje2Activo = true;
         jefeActivo = false;
@@ -159,7 +163,7 @@ public partial class Game1
         for (int i = 0; i < duendes.Length; i++)
         {
             duendes[i].Scale = alturaPersonaje / 341f;
-            duendes[i].Speed = 55f + (float)aleatorioDuendes.NextDouble() * 50f;
+            duendes[i].Speed = 35f + (float)aleatorioDuendes.NextDouble() * 35f;
             duendes[i].Health = 2;
             duendes[i].Active = false;
             duendes[i].Defeated = false;
@@ -213,15 +217,13 @@ public partial class Game1
     {
         for (int i = 0; i < duendes.Length; i++)
         {
-            if (!duendes[i].Active && !duendes[i].Defeated && !jefeActivo)
+            if (inicioOleadaDuendes && !duendes[i].Active && !duendes[i].Defeated && !jefeActivo)
             {
                 temporizadorDuende[i] += elapsed;
                 if (temporizadorDuende[i] >= momentoAparicionDuende[i])
                 {
                     duendes[i].Active = true;
-                    duendes[i].Position = new Vector2(
-                        posicionJefe.X + 20f + aleatorioDuendes.Next(-30, 31),
-                        suelo);
+                    duendes[i].Position = new Vector2(ObtenerXEntradaDuende(), suelo);
                 }
             }
 
@@ -274,6 +276,31 @@ public partial class Game1
             else if (duendes[i].Position.X > anchoMundo)
                 duendes[i].Position.X = anchoMundo - limitesDuende.Width / 2f;
         }
+    }
+
+    private float ObtenerXEntradaDuende()
+    {
+        ladoAnteriorAparicionDuende *= -1;
+        float centroJugadores;
+        if (personaje1Activo && personaje2Activo)
+        {
+            centroJugadores = (
+                posicion.X + frameWidth * escala1 / 2f +
+                posicion2.X + frameWidth * escala2 / 2f) / 2f;
+        }
+        else if (personaje1Activo)
+        {
+            centroJugadores = posicion.X + frameWidth * escala1 / 2f;
+        }
+        else
+        {
+            centroJugadores = posicion2.X + frameWidth * escala2 / 2f;
+        }
+
+        float distancia = Math.Max(280f, GraphicsDevice.Viewport.Width * 0.55f);
+        float medioDuende = 90f * alturaPersonaje / 341f;
+        float x = centroJugadores + ladoAnteriorAparicionDuende * distancia;
+        return MathHelper.Clamp(x, medioDuende, Math.Max(medioDuende, anchoMundo - medioDuende));
     }
 
     private void ActualizarJefe(float elapsed)

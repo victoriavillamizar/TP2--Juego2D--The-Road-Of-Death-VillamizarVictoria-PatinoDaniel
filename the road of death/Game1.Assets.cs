@@ -81,8 +81,10 @@ public partial class Game1
     };
 
     private const float alturaPersonaje = 106f;
-    private const float suelo = 372f;
-    private const float sueloPersonaje2 = 374f;
+    private const float proporcionSuelo = 372f / 480f;
+    private float suelo => GraphicsDevice.Viewport.Height * proporcionSuelo;
+    private float sueloPersonaje2 => suelo + 2f * GraphicsDevice.Viewport.Height / 480f;
+    private int alturaViewportAnterior;
     private float escala1;
     private float escala2;
     private Rectangle[,] limitesFrames1;
@@ -143,6 +145,7 @@ public partial class Game1
         LoadCombatContent();
         ActualizarCamara();
         InitializeCombat();
+        alturaViewportAnterior = GraphicsDevice.Viewport.Height;
     }
 
     private Rectangle[,] ObtenerLimitesFrames(Texture2D textura)

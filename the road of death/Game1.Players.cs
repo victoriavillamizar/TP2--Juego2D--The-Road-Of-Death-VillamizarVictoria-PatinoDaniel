@@ -134,6 +134,9 @@ public partial class Game1
         avanzarDerecha2 &= !bloqueoHorizontal2;
         avanzarIzquierda2 &= !bloqueoHorizontal2;
 
+        if (avanzarDerecha1 || avanzarDerecha2)
+            inicioOleadaDuendes = true;
+
         if (avanzarDerecha2)
         {
             posicion2.X += velocidadMovimiento;
