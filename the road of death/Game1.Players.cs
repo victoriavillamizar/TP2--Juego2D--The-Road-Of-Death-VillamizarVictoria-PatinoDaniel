@@ -58,14 +58,30 @@ public partial class Game1
     private void UpdatePlayers(GameTime gameTime)
     {
         KeyboardState teclado = Keyboard.GetState();
-        bool avanzarDerecha1 = teclado.IsKeyDown(Keys.Right);
-        bool avanzarIzquierda1 = teclado.IsKeyDown(Keys.Left);
-        bool avanzarDerecha2 = teclado.IsKeyDown(Keys.D);
-        bool avanzarIzquierda2 = teclado.IsKeyDown(Keys.A);
+        if (!personaje1Activo)
+        {
+            caminando1 = false;
+            agachado1 = false;
+            super1 = false;
+            saltando1 = false;
+            velocidadY1 = 0;
+        }
+        if (!personaje2Activo)
+        {
+            caminando2 = false;
+            agachado2 = false;
+            super2 = false;
+            saltando2 = false;
+            velocidadY2 = 0;
+        }
+        bool avanzarDerecha1 = personaje1Activo && teclado.IsKeyDown(Keys.Right);
+        bool avanzarIzquierda1 = personaje1Activo && teclado.IsKeyDown(Keys.Left);
+        bool avanzarDerecha2 = personaje2Activo && teclado.IsKeyDown(Keys.D);
+        bool avanzarIzquierda2 = personaje2Activo && teclado.IsKeyDown(Keys.A);
 
         caminando1 = false;
-        agachado1 = teclado.IsKeyDown(Keys.Down);
-        super1 = teclado.IsKeyDown(Keys.M);
+        agachado1 = personaje1Activo && teclado.IsKeyDown(Keys.Down);
+        super1 = personaje1Activo && teclado.IsKeyDown(Keys.V);
         bool bloqueoHorizontal1 = agachado1 && !saltando1 && !super1;
         avanzarDerecha1 &= !bloqueoHorizontal1;
         avanzarIzquierda1 &= !bloqueoHorizontal1;
@@ -82,7 +98,7 @@ public partial class Game1
             caminando1 = true;
             efecto1 = SpriteEffects.FlipHorizontally;
         }
-        if (teclado.IsKeyDown(Keys.Up) && !saltando1)
+        if (personaje1Activo && teclado.IsKeyDown(Keys.Up) && !saltando1)
         {
             velocidadY1 = -9.5f;
             saltando1 = true;
@@ -112,8 +128,8 @@ public partial class Game1
             accion1 = idleFila;
 
         caminando2 = false;
-        agachado2 = teclado.IsKeyDown(Keys.S);
-        super2 = teclado.IsKeyDown(Keys.F);
+        agachado2 = personaje2Activo && teclado.IsKeyDown(Keys.S);
+        super2 = personaje2Activo && teclado.IsKeyDown(Keys.M);
         bool bloqueoHorizontal2 = agachado2 && !saltando2 && !super2;
         avanzarDerecha2 &= !bloqueoHorizontal2;
         avanzarIzquierda2 &= !bloqueoHorizontal2;
@@ -130,7 +146,7 @@ public partial class Game1
             caminando2 = true;
             efecto2 = SpriteEffects.FlipHorizontally;
         }
-        if (teclado.IsKeyDown(Keys.W) && !saltando2)
+        if (personaje2Activo && teclado.IsKeyDown(Keys.W) && !saltando2)
         {
             velocidadY2 = -9.5f;
             saltando2 = true;
@@ -261,10 +277,16 @@ public partial class Game1
         if (reposo2)
             cuadro2 = ObtenerFrameEstatico(limitesFrames2, frameReposo2);
 
-        _spriteBatch.Draw(personaje, centro1, cuadro1, Color.White, 0f,
-            new Vector2(cuadro1.Width / 2f, cuadro1.Height), escala1, efecto1, 0f);
-        _spriteBatch.Draw(personaje2, centro2, cuadro2, Color.White, 0f,
-            new Vector2(cuadro2.Width / 2f, cuadro2.Height), escala2, efecto2, 0f);
+        if (personaje1Activo)
+        {
+            _spriteBatch.Draw(personaje, centro1, cuadro1, Color.White, 0f,
+                new Vector2(cuadro1.Width / 2f, cuadro1.Height), escala1, efecto1, 0f);
+        }
+        if (personaje2Activo)
+        {
+            _spriteBatch.Draw(personaje2, centro2, cuadro2, Color.White, 0f,
+                new Vector2(cuadro2.Width / 2f, cuadro2.Height), escala2, efecto2, 0f);
+        }
     }
 
     private Rectangle ObtenerFrameEstatico(Rectangle[,] frames, int indice)

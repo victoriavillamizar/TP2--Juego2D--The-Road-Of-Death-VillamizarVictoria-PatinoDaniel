@@ -80,6 +80,8 @@ public partial class Game1
             jugador2.Health = 6;
         invulnerabilidadPersonaje1 = 0;
         invulnerabilidadPersonaje2 = 0;
+        personaje1Activo = true;
+        personaje2Activo = true;
         vidaJefe = vidaMaximaJefe;
         jefeDerrotado = false;
         if (jefe != null)

@@ -25,7 +25,7 @@ public class Enemy
     {
         int width = (int)(Source.Width * Scale);
         int height = (int)(Source.Height * Scale);
-        return new Rectangle((int)Position.X, (int)Position.Y, width, height);
+        return new Rectangle((int)(Position.X - width / 2f), (int)(Position.Y - height), width, height);
     }
 
     public void TakeDamage()

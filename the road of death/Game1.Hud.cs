@@ -11,7 +11,7 @@ public partial class Game1
     private int vidaPersonaje2 = 6;
     private float invulnerabilidadPersonaje1;
     private float invulnerabilidadPersonaje2;
-    private Texture2D formaCorazon;
+    private Texture2D corazonesFrames;
 
     private static readonly Dictionary<char, string[]> letrasHud = new()
     {
@@ -43,25 +43,7 @@ public partial class Game1
 
     private void LoadHudContent()
     {
-        string[] mascara =
-        {
-            ".##...##.",
-            "####.####",
-            "#########",
-            "#########",
-            ".#######.",
-            "..#####..",
-            "...###...",
-            "....#...."
-        };
-        formaCorazon = new Texture2D(GraphicsDevice, 9, 8);
-        Color[] pixeles = new Color[9 * 8];
-        for (int y = 0; y < mascara.Length; y++)
-        {
-            for (int x = 0; x < mascara[y].Length; x++)
-                pixeles[y * 9 + x] = mascara[y][x] == '#' ? Color.White : Color.Transparent;
-        }
-        formaCorazon.SetData(pixeles);
+        corazonesFrames = Content.Load<Texture2D>("corazones_7_frames");
     }
 
     private void ActualizarDanioPersonajes(GameTime gameTime)
@@ -71,6 +53,8 @@ public partial class Game1
         invulnerabilidadPersonaje2 = Math.Max(0, invulnerabilidadPersonaje2 - elapsed);
 
         if (jefeDerrotado)
+            return;
+        if (!jefeActivo || !jefeAtacando)
             return;
 
         Rectangle limitesJefe = ObtenerLimitesJefe();
@@ -85,23 +69,26 @@ public partial class Game1
             (int)(frameWidth * escala2),
             (int)alturaPersonaje);
 
-        if (invulnerabilidadPersonaje1 <= 0 && limitesPersonaje1.Intersects(limitesJefe))
+        if (personaje1Activo && invulnerabilidadPersonaje1 <= 0 && limitesPersonaje1.Intersects(limitesJefe))
         {
             vidaPersonaje1 = Math.Max(0, vidaPersonaje1 - 1);
             if (jugador1 != null)
                 jugador1.Health = vidaPersonaje1;
             invulnerabilidadPersonaje1 = 0.8f;
+            if (vidaPersonaje1 == 0)
+                personaje1Activo = false;
         }
-        if (invulnerabilidadPersonaje2 <= 0 && limitesPersonaje2.Intersects(limitesJefe))
+        if (personaje2Activo && invulnerabilidadPersonaje2 <= 0 && limitesPersonaje2.Intersects(limitesJefe))
         {
             vidaPersonaje2 = Math.Max(0, vidaPersonaje2 - 1);
             if (jugador2 != null)
                 jugador2.Health = vidaPersonaje2;
             invulnerabilidadPersonaje2 = 0.8f;
+            if (vidaPersonaje2 == 0)
+                personaje2Activo = false;
         }
 
-        if (vidaPersonaje1 == 0 || vidaPersonaje2 == 0)
-            MostrarPantallaFinal(false);
+        VerificarEstadoPersonajes();
     }
 
     private void DrawHud()
@@ -141,25 +128,11 @@ public partial class Game1
 
     private void DrawHearts(int x, int y, int vidaEnMediosCorazones)
     {
-        const int escala = 3;
-        const int ancho = 9 * escala;
-        const int alto = 8 * escala;
-        const int separacion = 7;
-
-        for (int corazon = 0; corazon < 3; corazon++)
-        {
-            int vidaRestante = vidaEnMediosCorazones - corazon * 2;
-            Rectangle destino = new Rectangle(x + corazon * (ancho + separacion), y, ancho, alto);
-            _spriteBatch.Draw(formaCorazon, destino, Color.DarkRed);
-
-            if (vidaRestante >= 2)
-            {
-                _spriteBatch.Draw(formaCorazon, destino, Color.Red);
-            }
-            else if (vidaRestante == 1)
-            {
-                _spriteBatch.Draw(formaCorazon, destino, new Rectangle(0, 0, 4, 8), Color.Red);
-            }
-        }
+        int salud = MathHelper.Clamp(vidaEnMediosCorazones, 0, 6);
+        int frame = 6 - salud;
+        const int altoFila = 136;
+        Rectangle source = new Rectangle(0, frame * altoFila, corazonesFrames.Width, altoFila);
+        Rectangle destination = new Rectangle(x, y, 126, 48);
+        _spriteBatch.Draw(corazonesFrames, destination, source, Color.White);
     }
 }

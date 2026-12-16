@@ -124,7 +124,7 @@ public partial class Game1
         };
 
         fondo = Content.Load<Texture2D>("fondo");
-        _fondoInterfaz = Content.Load<Texture2D>("fondointerfaz");
+        _fondoInterfaz = Content.Load<Texture2D>("the_road_of_death fondo interfaz");
 
         pixel = new Texture2D(GraphicsDevice, 1, 1);
         pixel.SetData(new[] { Color.White });

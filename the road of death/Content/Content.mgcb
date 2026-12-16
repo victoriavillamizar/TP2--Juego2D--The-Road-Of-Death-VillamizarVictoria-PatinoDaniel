@@ -57,6 +57,17 @@
 /processorParam:TextureFormat=Color
 /build:fondointerfaz.png
 
+#begin the_road_of_death fondo interfaz.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=True
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:the_road_of_death fondo interfaz.png
+
 #begin jefe-nivel-1.png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -89,3 +100,47 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:bola-de-fuego.png
+
+#begin jefeanimacioncompleta.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=True
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:jefeanimacioncompleta.png
+
+#begin animacioncompletaduende.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=True
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:animacioncompletaduende.png
+
+#begin corazones_7_frames.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=True
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:corazones_7_frames.png
+
+#begin estaca_hoja.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=True
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:estaca_hoja.png
